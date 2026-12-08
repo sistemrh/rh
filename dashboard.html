@@ -593,7 +593,6 @@ const SUPA_URL = 'https://ippykisvjqmigobagzjt.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwcHlraXN2anFtaWdvYmFnemp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU5NDUsImV4cCI6MjEwMzM0MTk0NX0.m0TuMyIxW_UaW1H9HUiKVn_711PFrxIk8y-kFw-OhKc';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 const LOGIN_URL = '/rh/index.html';
-const MODO_TESTE = true;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const pad = n => String(n).padStart(2,'0');
@@ -634,34 +633,23 @@ let feriasList = [];
 let feriasFilter = 'todas';
 let feriasTabAtual = 'solicitacoes';
 let calFerOffset = 0;
-async function verificarSessao() {
+function verificarSessao() {
 const salvo = sessionStorage.getItem('facige_session');
-if (salvo) {
+if (!salvo) { window.location.href = LOGIN_URL; return false; }
 try {
 const dados = JSON.parse(salvo);
-if (dados.user && dados.empresa && dados.empresa.id) {
-session = dados;
-return true;
-}
-} catch(e) {}
-}
-if (!MODO_TESTE) {
+if (!dados.user || !dados.empresa || !dados.empresa.id) {
 sessionStorage.removeItem('facige_session');
 window.location.href = LOGIN_URL;
 return false;
 }
-let empresaTeste = null;
-try {
-const { data } = await sb.from('empresas').select('*').limit(1).maybeSingle();
-empresaTeste = data;
-} catch(e) {}
-session = {
-user: { id: 'modo-teste', nome: 'Usuário Teste', email: 'teste@interno.com', role: 'admin' },
-empresa: empresaTeste ? { id: empresaTeste.id, nome: empresaTeste.nome, chave_acesso: empresaTeste.chave_acesso, plano: empresaTeste.plano || 'trial' } : { id: null, nome: 'Empresa Teste', plano: 'trial' },
-loginTime: new Date().toISOString()
-};
-sessionStorage.setItem('facige_session', JSON.stringify(session));
+session = dados;
 return true;
+} catch(e) {
+sessionStorage.removeItem('facige_session');
+window.location.href = LOGIN_URL;
+return false;
+}
 }
 function toggleSidebar(open){
 $('#sidebar').classList.toggle('-translate-x-full', !open);
@@ -1849,11 +1837,9 @@ const d = new Date();
 $('#clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 }
 setInterval(tick, 1000); tick();
-(async () => {
-if (await verificarSessao()) {
+if (verificarSessao()) {
 enterApp();
 }
-})();
 </script>
 </body>
 </html>

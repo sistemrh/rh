@@ -280,7 +280,6 @@ const SUPA_URL='https://ippykisvjqmigobagzjt.supabase.co';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwcHlraXN2anFtaWdvYmFnemp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU5NDUsImV4cCI6MjEwMzM0MTk0NX0.m0TuMyIxW_UaW1H9HUiKVn_711PFrxIk8y-kFw-OhKc';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
 const LOGIN_URL='/rh/index.html';
-const MODO_TESTE=true;
 
 // ═══ HELPERS ═══
 const $=s=>document.querySelector(s);
@@ -305,24 +304,14 @@ let calOffset=0;
 // ═══════════════════════════════════════════
 // SESSÃO
 // ═══════════════════════════════════════════
-async function verificarSessao(){
+function verificarSessao(){
   const salvo=sessionStorage.getItem('facige_session');
-  if(salvo){
-    try{
-      const d=JSON.parse(salvo);
-      if(d.user&&d.empresa&&d.empresa.id){session=d;return true}
-    }catch(e){}
-  }
-  if(!MODO_TESTE){sessionStorage.removeItem('facige_session');window.location.href=LOGIN_URL;return false}
-  let empresaTeste=null;
-  try{const {data}=await sb.from('empresas').select('*').limit(1).maybeSingle();empresaTeste=data}catch(e){}
-  session={
-    user:{id:'modo-teste',nome:'Usuário Teste',email:'teste@interno.com',role:'admin'},
-    empresa:empresaTeste?{id:empresaTeste.id,nome:empresaTeste.nome,chave_acesso:empresaTeste.chave_acesso,plano:empresaTeste.plano||'trial'}:{id:null,nome:'Empresa Teste',plano:'trial'},
-    loginTime:new Date().toISOString()
-  };
-  sessionStorage.setItem('facige_session',JSON.stringify(session));
-  return true;
+  if(!salvo){window.location.href=LOGIN_URL;return false}
+  try{
+    const d=JSON.parse(salvo);
+    if(!d.user||!d.empresa||!d.empresa.id){sessionStorage.removeItem('facige_session');window.location.href=LOGIN_URL;return false}
+    session=d;return true;
+  }catch(e){sessionStorage.removeItem('facige_session');window.location.href=LOGIN_URL;return false}
 }
 
 // ═══════════════════════════════════════════
@@ -671,7 +660,7 @@ setInterval(tick,1000);tick();
 
 // ═══ INIT ═══
 (async function(){
-  if(!(await verificarSessao()))return;
+  if(!verificarSessao())return;
   $('#headerEmpresa').textContent=session.empresa.nome;
   $('#userName').textContent=session.user.nome||'—';
   $('#userInit').textContent=iniciais(session.user.nome||'RH');
