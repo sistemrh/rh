@@ -7,19 +7,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ui.js"></script>
+<link rel="stylesheet" href="assets/css/shared.css">
 <script>
 tailwind.config={theme:{extend:{
   fontFamily:{sans:['"IBM Plex Sans"','sans-serif'],display:['Sora','sans-serif']},
   keyframes:{fadeUp:{from:{opacity:0,transform:'translateY(15px)'},to:{opacity:1,transform:'translateY(0)'}},
     fadeIn:{from:{opacity:0},to:{opacity:1}},
-    typing:{from{width:0},to{width:'100%'}}},
+    typing:{from:{width:0},to:{width:'100%'}}},
   animation:{'fade-up':'fadeUp .5s ease both','fade-in':'fadeIn .3s ease both'}
 }}}
 </script>
 <style>
   body{background:#070d19;color:#cbd5e1;font-family:'IBM Plex Sans',sans-serif}
   .font-display{font-family:'Sora',sans-serif}
-  .panel{background:linear-gradient(180deg,rgba(24,36,62,.92),rgba(12,20,37,.96));border:1px solid rgba(82,106,150,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:.85rem}
   .btn-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed,#ec4899);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(79,70,229,.4);transition:all .2s}
   .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
   .btn-ghost{border:1px solid rgba(125,145,180,.4);color:#cbd5e1;background:rgba(255,255,255,.03);transition:all .2s}
@@ -32,8 +34,6 @@ tailwind.config={theme:{extend:{
   .vaga-card{transition:all .25s;cursor:pointer}
   .vaga-card:hover{transform:translateY(-4px);border-color:rgba(125,211,252,.45);box-shadow:0 12px 32px rgba(0,0,0,.4)}
   .chrome-text{background:linear-gradient(180deg,#fff,#e6edf5 34%,#93a5bd 58%,#e2e9f2 78%,#64748b);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .toast-bar{animation:toastbar 4s linear forwards}
-  @keyframes toastbar{from{width:100%}to{width:0%}}
   .spinner{width:40px;height:40px;border:4px solid rgba(99,102,241,.3);border-top-color:#6366f1;border-radius:50%;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   
@@ -184,9 +184,6 @@ tailwind.config={theme:{extend:{
 // ═══════════════════════════════════════════
 // CONFIGURAÇÃO
 // ═══════════════════════════════════════════
-const SUPA_URL = 'https://ippykisvjqmigobagzjt.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwcHlraXN2anFtaWdvYmFnemp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU5NDUsImV4cCI6MjEwMzM0MTk0NX0.m0TuMyIxW_UaW1H9HUiKVn_711PFrxIk8y-kFw-OhKc';
-const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 // Configuração da API Mistral (SEAR)
 const MISTRAL_API_KEY = 'SUA_CHAVE_MISTRAL_AQUI'; // ⚠️ Substitua pela sua chave
@@ -210,18 +207,6 @@ document.addEventListener('DOMContentLoaded', function() {
   aplicarMascaraCPF('candCPF');
   aplicarMascaraCPF('loginCPF');
 });
-
-function aplicarMascaraCPF(id) {
-  const input = document.getElementById(id);
-  if (!input) return;
-  input.addEventListener('input', function(e) {
-    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
-    if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
-    else if (v.length > 3) v = v.replace(/(\d{3})(\d+)/, '$1.$2');
-    e.target.value = v;
-  });
-}
 
 // ═══════════════════════════════════════════
 // CARREGAR EMPRESA E VAGAS
@@ -804,21 +789,6 @@ function formatarData(dataISO) {
 // ═══════════════════════════════════════════
 // TOAST
 // ═══════════════════════════════════════════
-function toast(titulo, msg, tipo) {
-  tipo = tipo || 'info';
-  const colors = {
-    success: 'border-emerald-400 bg-emerald-400',
-    error: 'border-rose-400 bg-rose-400',
-    info: 'border-sky-400 bg-sky-400',
-    warn: 'border-amber-400 bg-amber-400'
-  };
-  const el = document.createElement('div');
-  const cls = colors[tipo] || colors.info;
-  el.className = 'animate-fade-in panel !rounded-xl border-l-4 ' + cls.split(' ')[0] + ' overflow-hidden';
-  el.innerHTML = '<div class="flex items-start gap-3 px-4 py-3"><div class="flex-1 min-w-0"><p class="text-sm font-bold text-slate-100">' + titulo + '</p><p class="text-xs text-slate-400 mt-0.5">' + msg + '</p></div><button onclick="this.closest(\'div\').parentElement.remove()" class="text-slate-600 hover:text-slate-300">×</button></div><div class="h-0.5 ' + cls.split(' ')[1] + ' toast-bar"></div>';
-  document.getElementById('toastRoot').appendChild(el);
-  setTimeout(function() { el.remove(); }, 4000);
-}
 </script>
 </body>
 </html>

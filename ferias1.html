@@ -8,6 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ui.js"></script>
+<link rel="stylesheet" href="assets/css/shared.css">
 <script>
 tailwind.config={theme:{extend:{
   fontFamily:{sans:['"IBM Plex Sans"','sans-serif'],display:['Sora','sans-serif'],mono:['"IBM Plex Mono"','monospace']},
@@ -24,7 +27,6 @@ tailwind.config={theme:{extend:{
   body{background:#070d19;background-image:radial-gradient(1000px 500px at 85% -10%,rgba(251,191,36,.08),transparent 60%),radial-gradient(800px 450px at -5% 30%,rgba(37,99,235,.14),transparent 55%),radial-gradient(rgba(148,163,184,.06) 1px,transparent 1px);background-size:auto,auto,22px 22px;color:#cbd5e1}
   .chrome-text{background:linear-gradient(180deg,#fff,#e6edf5 34%,#93a5bd 58%,#e2e9f2 78%,#64748b);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sun-text{background:linear-gradient(120deg,#fde68a,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .panel{background:linear-gradient(180deg,rgba(24,36,62,.92),rgba(12,20,37,.96));border:1px solid rgba(82,106,150,.35);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);border-radius:.85rem}
   .card-hover{transition:all .22s}
   .card-hover:hover{transform:translateY(-3px);border-color:rgba(251,191,36,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)}
   .btn-chrome{background:linear-gradient(180deg,#fff,#dbe3ee 38%,#9fb0c6 52%,#e8eef5);color:#0b1322;font-weight:700;border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 14px rgba(2,6,23,.55);transition:all .15s}
@@ -48,7 +50,6 @@ tailwind.config={theme:{extend:{
   .tbl td{padding:.8rem 1rem;border-bottom:1px solid rgba(82,106,150,.12);vertical-align:middle}
   .tbl tbody tr{transition:background .15s}
   .tbl tbody tr:hover{background:rgba(251,191,36,.05)}
-  .toast-bar{animation:bar 4s linear forwards}
   .tnum{font-variant-numeric:tabular-nums}
   .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
   .tab-btn{transition:all .2s}
@@ -276,21 +277,10 @@ tailwind.config={theme:{extend:{
 // ═══════════════════════════════════════════
 // CONFIG SUPABASE
 // ═══════════════════════════════════════════
-const SUPA_URL='https://ippykisvjqmigobagzjt.supabase.co';
-const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwcHlraXN2anFtaWdvYmFnemp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU5NDUsImV4cCI6MjEwMzM0MTk0NX0.m0TuMyIxW_UaW1H9HUiKVn_711PFrxIk8y-kFw-OhKc';
-const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
-const LOGIN_URL='/rh/index.html';
 
 // ═══ HELPERS ═══
-const $=s=>document.querySelector(s);
-const $$=s=>[...document.querySelectorAll(s)];
-const pad=n=>String(n).padStart(2,'0');
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MESES_ABREV=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-const hojeISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-const fmtISO=iso=>{if(!iso)return '—';const d=new Date(iso+'T00:00:00');return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
-const fmtDataHora=iso=>{if(!iso)return '—';const d=new Date(iso);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const iniciais=n=>(n||'?').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase();
 const diasEntre=(a,b)=>Math.round((new Date(b)-new Date(a))/(86400000))+1;
 
 // ═══ ESTADO ═══
@@ -640,14 +630,6 @@ function setTab(t){
 // ═══════════════════════════════════════════
 // TOAST + REALTIME + INIT
 // ═══════════════════════════════════════════
-function toast(titulo,msg,tipo='info'){
-  const c={success:'border-emerald-400 bg-emerald-400',error:'border-rose-400 bg-rose-400',info:'border-sky-400 bg-sky-400',warn:'border-amber-400 bg-amber-400'};
-  const el=document.createElement('div');
-  el.className='animate-toast-in panel !rounded-xl border-l-4 '+c[tipo].split(' ')[0]+' overflow-hidden';
-  el.innerHTML=`<div class="flex items-start gap-3 px-4 py-3"><div class="flex-1 min-w-0"><p class="text-sm font-bold text-slate-100">${titulo}</p><p class="text-xs text-slate-400 mt-0.5">${msg}</p></div><button onclick="this.closest('div').parentElement.remove()" class="text-slate-600 hover:text-slate-300">×</button></div><div class="h-0.5 ${c[tipo].split(' ')[1]} toast-bar"></div>`;
-  $('#toastRoot').appendChild(el);
-  setTimeout(()=>el.remove(),4000);
-}
 
 function subscribeRealtime(){
   sb.channel('ferias-'+session.empresa.id)

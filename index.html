@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
 <script>
 tailwind.config = {
   theme: {
@@ -246,10 +247,6 @@ tailwind.config = {
 // ═══════════════════════════════════════════
 // CONFIGURAÇÃO SUPABASE
 // ═══════════════════════════════════════════
-const SUPA_URL = 'https://ippykisvjqmigobagzjt.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwcHlraXN2anFtaWdvYmFnemp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU5NDUsImV4cCI6MjEwMzM0MTk0NX0.m0TuMyIxW_UaW1H9HUiKVn_711PFrxIk8y-kFw-OhKc';
-const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
-
 const DASHBOARD_URL = 'dashboard.html';
 
 console.log('🚀 Facige Login carregado');
