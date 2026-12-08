@@ -253,20 +253,7 @@ const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 const DASHBOARD_URL = 'dashboard.html';
 const MODO_TESTE = true;
 if (MODO_TESTE) {
-  (async () => {
-    let empresaTeste = null;
-    try {
-      const { data } = await sb.from('empresas').select('*').limit(1).maybeSingle();
-      empresaTeste = data;
-    } catch(e) {}
-    const sessao = {
-      user: { id: 'modo-teste', nome: 'Usuário Teste', email: 'teste@interno.com', role: 'admin' },
-      empresa: empresaTeste ? { id: empresaTeste.id, nome: empresaTeste.nome, chave_acesso: empresaTeste.chave_acesso, plano: empresaTeste.plano || 'trial' } : { id: null, nome: 'Empresa Teste', plano: 'trial' },
-      loginTime: new Date().toISOString()
-    };
-    sessionStorage.setItem('facige_session', JSON.stringify(sessao));
-    window.location.replace(DASHBOARD_URL);
-  })();
+  window.location.replace(DASHBOARD_URL);
 }
 
 console.log('🚀 Facige Login carregado');
