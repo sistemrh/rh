@@ -252,6 +252,8 @@ const mesAno = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.ge
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 
+const MODO_TESTE = true;
+
 let session = null;
 let pontos = [], solicitacoes = [], comunicados = [], leituras = [], espelhos = [], humorReg = null, beneficios = {};
 const TIPOS = ['Entrada','Saída Almoço','Retorno Almoço','Saída Fim','Início HE','Fim HE'];
@@ -566,6 +568,18 @@ function subscribeRealtime(){
 
 const saved = sessionStorage.getItem('engage_session');
 if(saved){ try { session = JSON.parse(saved); enterApp(); } catch(e){ sessionStorage.removeItem('engage_session'); } }
+else if (MODO_TESTE) {
+  session = {
+    id: 'b0000000-0000-0000-0000-000000000001',
+    nome: 'João Silva (Demo)',
+    matricula: 'VL-0142',
+    status: 'ativo',
+    empresa_id: 'a0000000-0000-0000-0000-000000000001',
+    beneficios: { vr: { on: true, valor: 35.00 }, va: { on: true, valor: 45.00 }, vt: { on: true, valor: 8.50 } }
+  };
+  sessionStorage.setItem('engage_session', JSON.stringify(session));
+  enterApp();
+}
 
 setTimeout(() => { if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { gpsCoords = {lat:p.coords.latitude, lng:p.coords.longitude}; $('#clockLocation').textContent = `📍 ${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)}`; }, () => {}, {timeout:5000}); }, 500);
 </script>
